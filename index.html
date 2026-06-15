@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synthex — Automatisation IA pour PME</title>
+<meta name="description" content="Synthex automatise vos tâches répétitives avec l'IA. Emails, prospection, RDV, reporting — ça tourne 24/7, zéro erreur, zéro setup technique de votre côté.">
+<meta property="og:title" content="Synthex — Automatisation IA pour PME">
+<meta property="og:description" content="Vos tâches répétitives, automatisées par l'IA. 24/7, zéro erreur, ROI dès la première semaine.">
+<meta property="og:image" content="assets/logos/synthex-hero.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070810; --bg-2:#0b0d18;
+  --surface:rgba(255,255,255,.03); --surface-2:rgba(255,255,255,.05);
+  --border:rgba(255,255,255,.09); --border-2:rgba(255,255,255,.14);
+  --text:#eef0f8; --muted:#9298b3; --muted-2:#6a708c;
+  --brand:#2ec9ec; --brand-2:#a855f7; --cyan:#3fe0d0;
+  --grad:linear-gradient(135deg,#22d3ee 0%,#4f7cff 48%,#a855f7 100%);
+  --grad-soft:linear-gradient(135deg,rgba(34,211,238,.18),rgba(168,85,247,.16));
+  --glow:rgba(45,160,255,.45);
+  --r:18px; --r-lg:26px;
+  --maxw:1160px;
+  --shadow:0 30px 80px -30px rgba(0,0,0,.7);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.6;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+.container{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+a{text-decoration:none;color:inherit}
+h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;letter-spacing:-.02em;line-height:1.08}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);
+  padding:7px 14px;border:1px solid var(--border-2);border-radius:100px;background:var(--surface);backdrop-filter:blur(8px)}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.muted{color:var(--muted)}
+
+/* ---------- Ambient background ---------- */
+.bg-fx{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(110px);opacity:.28;mix-blend-mode:screen}
+.blob.b1{width:560px;height:560px;background:#3b5bff;top:-240px;left:-200px;animation:float1 22s ease-in-out infinite}
+.blob.b2{width:520px;height:520px;background:#8a3bff;top:-200px;right:-200px;animation:float2 26s ease-in-out infinite}
+.blob.b3{width:480px;height:480px;background:#1f6dff;bottom:-280px;left:34%;opacity:.16;animation:float1 30s ease-in-out infinite reverse}
+@keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,40px)}}
+@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-50px,50px)}}
+.grid-overlay{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 80%)}
+
+/* ---------- Nav ---------- */
+header{position:sticky;top:0;z-index:100;transition:all .3s}
+header.scrolled{background:rgba(7,8,16,.72);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:11px;font-family:'Space Grotesk';font-weight:700;font-size:1.28rem;letter-spacing:-.03em}
+.brand .mark{width:34px;height:34px;flex:none;border-radius:10px;box-shadow:0 6px 18px -4px var(--glow)}
+.nav-links{display:flex;align-items:center;gap:34px}
+.nav-links a{font-size:.94rem;font-weight:500;color:var(--muted);transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{display:flex;align-items:center;gap:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:600;font-size:.96rem;
+  padding:13px 24px;border-radius:12px;border:1px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .3s,background .2s,border-color .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 30px -8px var(--glow)}
+.btn-primary:hover{box-shadow:0 16px 40px -8px var(--glow)}
+.btn-ghost{background:var(--surface);border-color:var(--border-2);color:var(--text);backdrop-filter:blur(8px)}
+.btn-ghost:hover{border-color:var(--brand);background:var(--surface-2)}
+.btn-lg{padding:16px 30px;font-size:1.02rem}
+.burger{display:none;flex-direction:column;gap:5px;background:none;border:0;cursor:pointer;padding:8px}
+.burger span{width:24px;height:2px;background:var(--text);border-radius:2px;transition:.3s}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;padding:96px 0 80px;text-align:center}
+.hero h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:700;margin:26px auto 0;max-width:14ch}
+.hero .sub{font-size:clamp(1.05rem,2vw,1.28rem);color:var(--muted);max-width:600px;margin:26px auto 0}
+.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:38px}
+.trust{margin-top:26px;font-size:.88rem;color:var(--muted-2);display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.trust b{color:var(--text)}
+.stars{color:#ffb53d;letter-spacing:2px}
+
+/* product mock */
+.mock{position:relative;max-width:880px;margin:64px auto 0;border-radius:var(--r-lg);
+  border:1px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  box-shadow:var(--shadow);overflow:hidden;backdrop-filter:blur(10px)}
+.mock::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(109,139,255,.5),transparent 40%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.mock-bar{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+.mock-bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57;display:inline-block}
+.mock-bar i:nth-child(2){background:#febc2e}.mock-bar i:nth-child(3){background:#28c840}
+.mock-bar .url{margin-left:14px;font-size:.78rem;color:var(--muted-2);font-family:'Space Grotesk'}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:0;text-align:left}
+.flow-node{padding:28px 22px;position:relative}
+.flow-node+.flow-node{border-left:1px solid var(--border)}
+.flow-ico{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:var(--grad-soft);border:1px solid var(--border-2);color:var(--brand);margin-bottom:14px}
+.flow-node h4{font-family:'Space Grotesk';font-size:1rem;margin-bottom:5px}
+.flow-node p{font-size:.84rem;color:var(--muted)}
+.flow-node .pulse{position:absolute;top:36px;right:-7px;width:14px;height:14px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 rgba(63,224,208,.6);animation:pulse 2s infinite;z-index:2}
+.flow-node:last-child .pulse{display:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,224,208,.5)}70%{box-shadow:0 0 0 12px rgba(63,224,208,0)}100%{box-shadow:0 0 0 0 rgba(63,224,208,0)}}
+.hero-banner{padding:0}
+.hero-banner img{display:block;width:100%;height:auto;border-bottom:1px solid var(--border)}
+.flow-strip .flow-node{padding:24px 22px}
+
+/* ---------- Marquee ---------- */
+.marquee-wrap{margin-top:70px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:24px 0;overflow:hidden;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marquee{display:flex;gap:54px;width:max-content;animation:scroll 28s linear infinite}
+.marquee span{font-family:'Space Grotesk';font-weight:600;font-size:1.05rem;color:var(--muted-2);white-space:nowrap;display:flex;align-items:center;gap:10px}
+.marquee span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand);opacity:.6}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* ---------- Section base ---------- */
+section{position:relative}
+.sec{padding:104px 0}
+.sec-head{text-align:center;max-width:640px;margin:0 auto 60px}
+.sec-head h2{font-size:clamp(2rem,4vw,3rem);font-weight:700;margin:18px 0 16px}
+.sec-head p{color:var(--muted);font-size:1.08rem}
+
+/* ---------- Stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.stat{text-align:center;padding:30px 18px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
+.stat .num{font-family:'Space Grotesk';font-size:clamp(2.2rem,4vw,3rem);font-weight:700;line-height:1}
+.stat .lbl{color:var(--muted);font-size:.92rem;margin-top:10px}
+
+/* ---------- Cards grid ---------- */
+.grid{display:grid;gap:22px}
+.cols-4{grid-template-columns:repeat(4,1fr)}
+.cols-3{grid-template-columns:repeat(3,1fr)}
+.card{padding:30px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);transition:transform .3s,border-color .3s,background .3s;position:relative}
+.card:hover{transform:translateY(-6px);border-color:var(--border-2);background:var(--surface-2)}
+.card .ico{width:50px;height:50px;border-radius:13px;display:grid;place-items:center;margin-bottom:18px;
+  background:var(--grad-soft);border:1px solid var(--border-2);color:var(--brand)}
+.card h3{font-size:1.16rem;margin-bottom:9px}
+.card p{color:var(--muted);font-size:.95rem}
+.card.pain .ico{background:linear-gradient(135deg,rgba(255,90,90,.15),rgba(255,140,90,.12));border-color:rgba(255,120,90,.25);color:#ff7a6b}
+
+/* ---------- Pricing ---------- */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
+.price{display:flex;flex-direction:column;padding:36px 30px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);position:relative;transition:transform .3s,border-color .3s}
+.price:hover{transform:translateY(-6px)}
+.price.feat{border-color:transparent;background:linear-gradient(180deg,rgba(124,108,255,.14),rgba(124,108,255,.04))}
+.price.feat::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;background:var(--grad);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.price.feat{box-shadow:0 30px 70px -30px var(--glow)}
+.tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.12em;padding:6px 16px;border-radius:100px;box-shadow:0 8px 20px -6px var(--glow)}
+.pack{font-size:.8rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--brand)}
+.price .slogan{color:var(--muted);font-size:.92rem;margin:6px 0 20px;min-height:2.6em}
+.amount{font-family:'Space Grotesk';font-size:2.8rem;font-weight:700;display:flex;align-items:baseline;gap:6px}
+.amount .per{font-size:.95rem;color:var(--muted);font-weight:500}
+.price .once{font-size:.82rem;color:var(--muted-2);margin-top:2px}
+.price ul{list-style:none;margin:24px 0 28px;display:flex;flex-direction:column;gap:12px}
+.price li{display:flex;gap:10px;font-size:.94rem;color:#d3d7e8}
+.price li svg{flex:none;color:var(--cyan);margin-top:3px}
+.price .btn{margin-top:auto;width:100%}
+.custom{margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  padding:30px 36px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);
+  background-image:radial-gradient(circle at 100% 0%,rgba(124,108,255,.12),transparent 50%)}
+.custom h3{font-size:1.3rem}.custom p{color:var(--muted);margin-top:4px;max-width:52ch}
+
+/* ---------- Process ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;position:relative}
+.step{padding:30px 24px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
+.step .n{font-family:'Space Grotesk';font-weight:700;font-size:1.1rem;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+  background:var(--grad);color:#fff;margin-bottom:18px;box-shadow:0 10px 24px -10px var(--glow)}
+.step h3{font-size:1.1rem;margin-bottom:8px}.step p{color:var(--muted);font-size:.92rem}
+.timeline{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px;justify-content:center}
+.tl{display:flex;align-items:center;gap:10px;padding:11px 18px;border:1px solid var(--border);border-radius:100px;background:var(--surface);font-size:.9rem}
+.tl b{color:var(--brand)}
+
+/* ---------- Why / guarantee ---------- */
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.why-item{display:flex;gap:14px;align-items:flex-start;padding:22px;border-radius:var(--r);background:var(--surface);border:1px solid var(--border)}
+.why-item svg{flex:none;color:var(--cyan)}
+.why-item h4{font-family:'Space Grotesk';font-size:1rem;margin-bottom:3px}
+.why-item p{font-size:.88rem;color:var(--muted)}
+.guarantee{margin-top:36px;text-align:center;padding:32px;border-radius:var(--r-lg);border:1px solid var(--border);
+  background:radial-gradient(circle at 50% 0%,rgba(63,224,208,.1),transparent 60%),var(--surface)}
+.guarantee .badge-g{display:inline-flex;align-items:center;gap:9px;color:var(--cyan);font-weight:600;margin-bottom:10px}
+.guarantee p{color:var(--muted);max-width:60ch;margin:0 auto}
+
+/* ---------- CTA ---------- */
+.cta-final{text-align:center;padding:88px 40px;border-radius:var(--r-lg);position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(109,139,255,.16),rgba(176,108,255,.16));border:1px solid var(--border-2)}
+.cta-final::after{content:"";position:absolute;width:500px;height:500px;background:var(--brand);filter:blur(140px);opacity:.25;top:-200px;left:50%;transform:translateX(-50%);z-index:0}
+.cta-final>*{position:relative;z-index:1}
+.cta-final h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:16px}
+.cta-final p{color:var(--muted);font-size:1.1rem;max-width:50ch;margin:0 auto 32px}
+
+/* ---------- Footer ---------- */
+footer{border-top:1px solid var(--border);margin-top:104px;padding:54px 0 40px}
+.foot{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.foot .brand{margin-bottom:14px}
+.foot-col h5{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);margin-bottom:14px}
+.foot-col a{display:block;color:var(--muted);font-size:.92rem;margin-bottom:9px;transition:color .2s}
+.foot-col a:hover{color:var(--text)}
+.foot-bottom{margin-top:44px;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted-2);font-size:.85rem}
+
+/* ---------- Reveal animation ---------- */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.blob,.marquee,.flow-node .pulse{animation:none}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:960px){
+  .cols-4{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .why{grid-template-columns:repeat(2,1fr)}
+  .pricing-grid{grid-template-columns:1fr;max-width:460px;margin:0 auto}
+  .flow{grid-template-columns:1fr}
+  .flow-node+.flow-node{border-left:0;border-top:1px solid var(--border)}
+  .flow-node .pulse{display:none}
+}
+@media (max-width:680px){
+  .nav-links,.nav-cta .btn-ghost{display:none}
+  .burger{display:flex}
+  .nav-cta{gap:8px}
+  .cols-4,.cols-3,.stats,.why{grid-template-columns:1fr}
+  .sec{padding:72px 0}
+  .hero{padding:60px 0 50px}
+  .cta-final{padding:60px 24px}
+  .mobile-open .nav-links{display:flex;position:absolute;top:72px;left:16px;right:16px;flex-direction:column;gap:18px;
+    padding:24px;background:rgba(11,13,24,.96);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:var(--r)}
+}
+</style>
+</head>
+<body>
+<div class="bg-fx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grid-overlay"></div>
+
+<header id="hdr">
+  <div class="container nav">
+    <a href="#" class="brand">
+      <svg class="mark" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+        <rect width="40" height="40" rx="11" fill="url(#mg)"/>
+        <path d="M26 14 C26 9.5 14 9.5 14 15 C14 20 26 20 26 25 C26 30.5 14 30.5 14 26" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      Synthex
+    </a>
+    <nav class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#offres">Tarifs</a>
+      <a href="#process">Méthode</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#offres" class="btn btn-ghost">Voir les offres</a>
+      <a href="#contact" class="btn btn-primary">Diagnostic gratuit</a>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow reveal"><span class="dot"></span>Automatisation IA pour PME</span>
+    <h1 class="reveal">Vos tâches répétitives,<br><span class="grad-text">automatisées par l'IA.</span></h1>
+    <p class="sub reveal">L'IA travaille pour vous 24/7. Emails, prospection, RDV, reporting — zéro erreur, zéro temps perdu, zéro setup technique de votre côté.</p>
+    <div class="hero-cta reveal">
+      <a href="#contact" class="btn btn-primary btn-lg">Réserver mon diagnostic gratuit</a>
+      <a href="#offres" class="btn btn-ghost btn-lg">Découvrir les packs</a>
+    </div>
+    <div class="trust reveal">
+      <span class="stars">★★★★★</span>
+      <span><b>ROI dès la 1ʳᵉ semaine</b> · Satisfait ou remboursé sous 14 jours</span>
+    </div>
+
+    <!-- neon hero banner -->
+    <div class="mock hero-banner reveal" aria-label="Synthex">
+      <img src="assets/logos/synthex-hero.png" alt="Synthex — enseigne néon" loading="eager">
+      <div class="flow flow-strip" aria-hidden="true">
+        <div class="flow-node">
+          <div class="flow-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></div>
+          <h4>Déclencheur</h4>
+          <p>Lead, email entrant ou formulaire rempli.</p>
+          <div class="pulse"></div>
+        </div>
+        <div class="flow-node">
+          <div class="flow-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div>
+          <h4>L'agent IA agit</h4>
+          <p>Qualifie, rédige, relance, met à jour le CRM.</p>
+          <div class="pulse"></div>
+        </div>
+        <div class="flow-node">
+          <div class="flow-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <h4>Résultat</h4>
+          <p>Prospect contacté, RDV pris, rapport envoyé.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- marquee -->
+  <div class="marquee-wrap reveal">
+    <div class="marquee" id="marquee">
+      <span>Gmail</span><span>Notion</span><span>Calendly</span><span>Google Sheets</span><span>Slack</span><span>HubSpot</span><span>Make</span><span>n8n</span><span>WhatsApp</span><span>Stripe</span>
+      <span>Gmail</span><span>Notion</span><span>Calendly</span><span>Google Sheets</span><span>Slack</span><span>HubSpot</span><span>Make</span><span>n8n</span><span>WhatsApp</span><span>Stripe</span>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="sec" style="padding-top:40px">
+  <div class="container">
+    <div class="stats">
+      <div class="stat reveal"><div class="num grad-text"><span data-count="20">0</span>h+</div><div class="lbl">économisées / semaine</div></div>
+      <div class="stat reveal"><div class="num grad-text">0</div><div class="lbl">erreur de saisie</div></div>
+      <div class="stat reveal"><div class="num grad-text"><span data-count="24">0</span>/7</div><div class="lbl">sans pause ni oubli</div></div>
+      <div class="stat reveal"><div class="num grad-text"><span data-count="2">0</span> sem.</div><div class="lbl">de la signature au live</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN -->
+<section class="sec">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><span class="dot"></span>Le problème</span>
+      <h2>Ce qui vous ralentit aujourd'hui</h2>
+      <p>Chaque tâche manuelle, c'est du temps facturable en moins et une porte ouverte à l'erreur.</p>
+    </div>
+    <div class="grid cols-4">
+      <div class="card pain reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></div>
+        <h3>Emails manuels</h3>
+        <p>Des heures à écrire et envoyer des messages quasi identiques. Temps perdu = argent perdu.</p>
+      </div>
+      <div class="card pain reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+        <h3>Relances oubliées</h3>
+        <p>Le prospect ne répond pas, vous oubliez de relancer. Il signe chez le concurrent.</p>
+      </div>
+      <div class="card pain reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg></div>
+        <h3>Saisie de données</h3>
+        <p>Copier-coller entre Excel, Gmail et CRM. Humain = erreurs. IA = zéro erreur.</p>
+      </div>
+      <div class="card pain reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+        <h3>Prospection à l'aveugle</h3>
+        <p>Vous contactez n'importe qui, sans qualification. Taux de conversion au plancher.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES / SOLUTIONS -->
+<section class="sec" id="services">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><span class="dot"></span>La solution</span>
+      <h2>Ce qu'on automatise pour vous</h2>
+      <p>On branche l'IA sur vos outils existants. Vous gardez la main, l'IA fait le travail répétitif.</p>
+    </div>
+    <div class="grid cols-3">
+      <div class="card reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div>
+        <h3>Emails & relances</h3>
+        <p>Séquences de follow-up, confirmations et relances personnalisées qui partent toutes seules, au bon moment.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+        <h3>Prospection ciblée</h3>
+        <p>Scraping de prospects qualifiés par secteur + outreach personnalisé en masse. Fini le contact à l'aveugle.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <h3>Prise de RDV auto</h3>
+        <p>Connexion Calendly / Cal.com : le prospect réserve en un clic, l'agenda se remplit sans aller-retours.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg></div>
+        <h3>Chatbot site web</h3>
+        <p>Un agent conversationnel qui répond à vos visiteurs 24/7, qualifie et capture les leads pendant que vous dormez.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>
+        <h3>Reporting automatisé</h3>
+        <p>Vos chiffres clés compilés et envoyés chaque mois, sans qu'un humain touche un seul tableau.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg></div>
+        <h3>Workflows sur-mesure</h3>
+        <p>Un process complexe et bien à vous ? On le cartographie et on l'automatise de bout en bout.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="sec" id="offres">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><span class="dot"></span>Tarifs</span>
+      <h2>Un pack pour chaque étape</h2>
+      <p>Prix clairs, sans abonnement caché. Vous savez exactement ce que vous payez et ce qui est automatisé.</p>
+    </div>
+    <div class="pricing-grid">
+      <!-- Essentiel -->
+      <div class="price reveal">
+        <div class="pack">Essentiel</div>
+        <div class="slogan">« Les emails qui s'envoient tout seuls »</div>
+        <div class="amount">490€</div>
+        <div class="once">paiement unique</div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Automatisation des emails (relances, follow-ups, confirmations)</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Templates personnalisés à variables dynamiques</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Tableau de suivi ouvertures / réponses</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Formation 1h pour gérer vous-même</li>
+        </ul>
+        <a href="#contact" class="btn btn-ghost">Choisir Essentiel</a>
+      </div>
+      <!-- Pro -->
+      <div class="price feat reveal">
+        <div class="tag">POPULAIRE</div>
+        <div class="pack">Pro</div>
+        <div class="slogan">« Le commercial qui ne dort jamais »</div>
+        <div class="amount">990€</div>
+        <div class="once">paiement unique · 50 / 50</div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Tout le pack Essentiel, inclus</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Scraping de prospects qualifiés par secteur</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Outreach personnalisé en masse</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Suivi automatique des prospects chauds</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>CRM simplifié (Notion ou Google Sheets)</li>
+        </ul>
+        <a href="#contact" class="btn btn-primary">Choisir Pro</a>
+      </div>
+      <!-- Premium -->
+      <div class="price reveal">
+        <div class="pack">Premium</div>
+        <div class="slogan">« Votre assistante digitale 24/7 »</div>
+        <div class="amount">1 500€ <span class="per">+ 200€/mois</span></div>
+        <div class="once">paiement unique · 40 / 30 / 30</div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Tout le pack Pro, inclus</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Chatbot conversationnel pour votre site</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Prise de RDV automatique (Calendly / Cal.com)</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Reporting mensuel automatisé</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>Support prioritaire 3 mois</li>
+        </ul>
+        <a href="#contact" class="btn btn-ghost">Choisir Premium</a>
+      </div>
+    </div>
+    <!-- Sur-mesure -->
+    <div class="custom reveal">
+      <div>
+        <h3>Pack Sur-mesure <span class="muted" style="font-weight:500;font-size:1rem">— sur devis</span></h3>
+        <p>Vous avez un problème, on construit la solution. Audit gratuit, automatisation complète d'un workflow complexe, intégration à vos outils et formation équipe incluse.</p>
+      </div>
+      <a href="#contact" class="btn btn-primary btn-lg">Demander un devis</a>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="sec" id="process">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><span class="dot"></span>La méthode</span>
+      <h2>Comment ça marche</h2>
+      <p>Quatre étapes, zéro jargon. On s'occupe de la technique, vous récupérez votre temps.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="n">1</div><h3>On discute</h3><p>Vous nous expliquez vos points de friction. On identifie ce qui est automatisable, gratuitement.</p></div>
+      <div class="step reveal"><div class="n">2</div><h3>On construit</h3><p>Nos agents IA développent votre automatisation et la branchent sur vos outils en 1 à 2 semaines.</p></div>
+      <div class="step reveal"><div class="n">3</div><h3>On forme</h3><p>On vous montre comment tout fonctionne, en clair. Vous gardez le contrôle de bout en bout.</p></div>
+      <div class="step reveal"><div class="n">4</div><h3>Ça tourne</h3><p>L'IA travaille 24/7. Vous suivez les résultats depuis un tableau de bord simple.</p></div>
+    </div>
+    <div class="timeline reveal">
+      <div class="tl"><b>J1–3</b> Audit &amp; setup</div>
+      <div class="tl"><b>J4–7</b> Développement</div>
+      <div class="tl"><b>J8–10</b> Tests &amp; formation</div>
+      <div class="tl"><b>J11</b> Mise en ligne</div>
+      <div class="tl" style="border-color:var(--border-2)">⏱ <b>2 semaines</b> au total</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY + GUARANTEE -->
+<section class="sec">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><span class="dot"></span>Pourquoi Synthex</span>
+      <h2>Le travail bien fait, sans la charge</h2>
+    </div>
+    <div class="why">
+      <div class="why-item reveal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><div><h4>Zéro aléatoire</h4><p>L'IA ne fait pas de pause café et n'oublie jamais une relance.</p></div></div>
+      <div class="why-item reveal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><div><h4>Zéro setup technique</h4><p>On s'occupe de tout. Aucune compétence requise de votre côté.</p></div></div>
+      <div class="why-item reveal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9Z"/></svg><div><h4>ROI immédiat</h4><p>Des résultats concrets dès la première semaine d'activité.</p></div></div>
+      <div class="why-item reveal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/></svg><div><h4>100% transparent</h4><p>Vous voyez exactement ce qui est automatisé et comment.</p></div></div>
+    </div>
+    <div class="guarantee reveal">
+      <div class="badge-g"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>Garantie 14 jours</div>
+      <p>Pas satisfait dans les 14 jours ? On vous rembourse intégralement. Aucun risque, aucune question.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="sec" id="contact">
+  <div class="container">
+    <div class="cta-final reveal">
+      <span class="eyebrow"><span class="dot"></span>Diagnostic offert</span>
+      <h2 style="margin-top:18px">Prêt à automatiser ?</h2>
+      <p>On audite vos process gratuitement et on vous dit, sans détour, exactement ce qu'on peut automatiser et combien de temps vous allez récupérer.</p>
+      <div class="hero-cta" style="margin-top:0">
+        <a href="mailto:contact@synthex-automation.com?subject=Diagnostic%20gratuit%20Synthex" class="btn btn-primary btn-lg">Réserver mon diagnostic gratuit</a>
+        <a href="#offres" class="btn btn-ghost btn-lg">Revoir les tarifs</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="foot">
+      <div style="max-width:320px">
+        <a href="#" class="brand">
+          <svg class="mark" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><linearGradient id="mg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+            <rect width="40" height="40" rx="11" fill="url(#mg2)"/>
+            <path d="M26 14 C26 9.5 14 9.5 14 15 C14 20 26 20 26 25 C26 30.5 14 30.5 14 26" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          Synthex
+        </a>
+        <p class="muted" style="margin-top:14px;font-size:.92rem">L'IA qui libère les PME des tâches répétitives. On automatise ce que vos équipes font à la main.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Produit</h5>
+        <a href="#services">Services</a>
+        <a href="#offres">Tarifs</a>
+        <a href="#process">Méthode</a>
+      </div>
+      <div class="foot-col">
+        <h5>Entreprise</h5>
+        <a href="#contact">Contact</a>
+        <a href="#offres">Diagnostic gratuit</a>
+        <a href="#contact">Devis sur-mesure</a>
+      </div>
+      <div class="foot-col">
+        <h5>Contact</h5>
+        <a href="mailto:contact@synthex-automation.com">contact@synthex-automation.com</a>
+        <a href="#">synthex-automation.com</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> Synthex — Tous droits réservés.</span>
+      <span>Automatisation IA · Made for PME</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// nav scroll state
+const hdr=document.getElementById('hdr');
+addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>10),{passive:true});
+// mobile menu
+const burger=document.getElementById('burger');
+burger&&burger.addEventListener('click',()=>document.body.classList.toggle('mobile-open'));
+document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('mobile-open')));
+// year
+document.getElementById('year').textContent=new Date().getFullYear();
+// reveal on scroll
+const io=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4*60)+'ms';io.observe(el)});
+// count up
+const cio=new IntersectionObserver((es)=>es.forEach(e=>{
+  if(!e.isIntersecting)return;cio.unobserve(e.target);
+  const el=e.target,end=+el.dataset.count;let t0=null;
+  const step=(t)=>{t0=t0||t;const p=Math.min((t-t0)/900,1);el.textContent=Math.round(p*end);if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}),{threshold:.35});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+</script>
+</body>
+</html>

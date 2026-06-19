@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Synthex — Agent IA pour Myfid (démo)</title>
+<!--
+  ════════════════════════════════════════════════════════════════════════
+  SYNTHEX · AGENT IA POUR PME  — produit revendable
+  ════════════════════════════════════════════════════════════════════════
+  Ce que c'est : un widget de chat IA embeddable (bulle flottante) qui, sur le
+  site d'un client PME : répond aux questions (FAQ), prend des RDV, et capture
+  les leads (nom/email/tel). Construit UNE fois, revendu à chaque prospect.
+
+  Modèle éco (Pack Premium Synthex) : setup 490€ + 49€/mois (hébergement +
+  maintenance du prompt). Marge ~100%, récurrent.
+
+  POUR INSTALLER CHEZ UN CLIENT :
+   1. Édite le bloc CONFIG ci-dessous (nom, couleur, FAQ, lien RDV).
+   2. Branche un modèle : mets BACKEND_URL sur ton endpoint (Claude/OpenAI/
+      local Ollama proxy). Laisse vide = mode démo (réponses canned + FAQ).
+   3. Copie le <style id="sx-w"> + <div id="sx-widget"> + <script id="sx-w-js">
+      dans le <body> du site client. C'est tout.
+
+  $0 pour démontrer : sans BACKEND_URL, le widget répond via la FAQ + un
+  fallback — parfait pour une démo de vente sans brûler de tokens.
+  ════════════════════════════════════════════════════════════════════════
+-->
+<style>
+  body{margin:0;font-family:'Inter',system-ui,Arial,sans-serif;background:#0b0f17;color:#e7ecf3}
+  .demo{max-width:760px;margin:0 auto;padding:64px 24px}
+  .demo h1{font-size:34px;margin:0 0 8px}.demo .mut{color:#8b97a8}
+  .demo .card{background:#121826;border:1px solid #1e2839;border-radius:14px;padding:22px;margin-top:22px}
+  .demo code{background:#0b0f17;color:#5eead4;padding:2px 6px;border-radius:5px;font-size:13px}
+  .demo .price{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+  .demo .price div{background:#0b0f17;border:1px solid #1e2839;border-radius:10px;padding:14px 18px;flex:1;min-width:180px}
+  .demo b{color:#fff}
+</style>
+</head>
+<body>
+<div class="demo">
+  <h1>🤖 Agent IA pour PME <span class="mut">— par Synthex</span></h1>
+  <p class="mut">Démo live. Clique la bulle en bas à droite : FAQ, prise de RDV, capture de lead. Le client le met sur SON site ; toi tu le vends + l'installes.</p>
+  <div class="card">
+    <b>Argumentaire (revente PME)</b>
+    <ul class="mut">
+      <li>Répond aux clients 24/7 → moins d'appels manqués, plus de RDV.</li>
+      <li>Capture chaque lead (nom/email/tel) même la nuit.</li>
+      <li>Installé en 1 jour, zéro technique côté client.</li>
+    </ul>
+    <div class="price">
+      <div><b>Setup 490€</b><br/><span class="mut">install + perso FAQ + branding</span></div>
+      <div><b>49€/mois</b><br/><span class="mut">hébergement + maj du prompt</span></div>
+    </div>
+  </div>
+  <p class="mut" style="margin-top:22px">Embed : copie le <code>&lt;style&gt;</code> + <code>&lt;div id="sx-widget"&gt;</code> + <code>&lt;script&gt;</code> ci-dessous sur le site client.</p>
+</div>
+
+<!-- ════════ WIDGET (copier ces 3 blocs chez le client) ════════ -->
+<style id="sx-w">
+  #sx-widget *{box-sizing:border-box;font-family:'Inter',system-ui,Arial,sans-serif}
+  #sx-bubble{position:fixed;right:22px;bottom:22px;width:60px;height:60px;border-radius:50%;
+    background:var(--sx,#3b82f6);color:#fff;border:none;font-size:26px;cursor:pointer;
+    box-shadow:0 8px 28px rgba(0,0,0,.35);z-index:2147483000;transition:.15s}
+  #sx-bubble:hover{transform:scale(1.06)}
+  #sx-panel{position:fixed;right:22px;bottom:94px;width:360px;max-width:calc(100vw - 32px);
+    height:520px;max-height:calc(100vh - 130px);background:#fff;color:#0f172a;border-radius:16px;
+    box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:2147483000;display:none;flex-direction:column;overflow:hidden}
+  #sx-panel.open{display:flex}
+  #sx-head{background:var(--sx,#3b82f6);color:#fff;padding:14px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  #sx-head small{display:block;font-weight:400;opacity:.85;font-size:12px}
+  #sx-x{background:none;border:none;color:#fff;font-size:20px;cursor:pointer}
+  #sx-msgs{flex:1;overflow-y:auto;padding:14px;background:#f6f8fb}
+  .sx-m{margin:8px 0;max-width:82%;padding:10px 13px;border-radius:13px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+  .sx-bot{background:#fff;border:1px solid #e6ebf2;color:#0f172a}
+  .sx-me{background:var(--sx,#3b82f6);color:#fff;margin-left:auto}
+  #sx-quick{padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap;background:#f6f8fb}
+  #sx-quick button{font-size:12px;border:1px solid #cfd8e6;background:#fff;color:#0f172a;border-radius:999px;padding:6px 11px;cursor:pointer}
+  #sx-bar{display:flex;border-top:1px solid #e6ebf2}
+  #sx-in{flex:1;border:none;padding:13px;font-size:14px;outline:none}
+  #sx-send{border:none;background:var(--sx,#3b82f6);color:#fff;padding:0 18px;cursor:pointer;font-weight:700}
+  #sx-panel .sx-foot{font-size:10px;color:#94a3b8;text-align:center;padding:5px}
+</style>
+
+<div id="sx-widget">
+  <button id="sx-bubble" aria-label="Chat">💬</button>
+  <div id="sx-panel" role="dialog">
+    <div id="sx-head"><div id="sx-title">Assistant<small id="sx-sub">En ligne · répond en quelques secondes</small></div><button id="sx-x">×</button></div>
+    <div id="sx-msgs"></div>
+    <div id="sx-quick"></div>
+    <div id="sx-bar"><input id="sx-in" placeholder="Écrivez votre message…" autocomplete="off"/><button id="sx-send">➤</button></div>
+    <div class="sx-foot">⚡ par Synthex</div>
+  </div>
+</div>
+
+<script id="sx-w-js">
+(function(){
+  // ───────── CONFIG (à éditer par client) ─────────
+  const CONFIG = {
+    name: "Myfid",
+    color: "#1a6b4a",
+    greeting: "Bienvenue chez Myfid 📊 Je suis votre assistant fiscal. Devis, rendez-vous, services — je vous renseigne avec plaisir !",
+    bookingUrl: "https://myfid.be",
+    leadEmail: "info@myfid.be",
+    faq: [
+      { q: ["rdv", "rendez", "rendez-vous", "appointment", "prendre", "consultation"], a: "Pour prendre rendez-vous, contactez-nous au +32 2 669 46 80 ou laissez-moi vos coordonnées et nous vous recontactons sous 24h. Consultation première gratuite." },
+      { q: ["tarif", "prix", "coût", "honoraires", "combien", "devis"], a: "Nos tarifs dépendent de vos besoins (TVA, bilans, paie, conseil fiscal). Devis gratuit et sans engagement sous 48h. Contactez-nous pour un chiffrage précis." },
+      { q: ["service", "prestation", "offre", "comptabilité", "fiscal", "bilan"], a: "Myfid vous accompagne en comptabilité, fiscalité, TVA, paie, et conseil PME. Expertise comptable complète pour entreprises belges et internationales." },
+      { q: ["société", "entreprise", "créer", "installation", "démarrage"], a: "Vous créez votre société ? Nous vous accompagnons de l'installation à la gestion courante : statuts, TVA, comptabilité, et optimisation fiscale. RDV gratuit." },
+      { q: ["adresse", "où", "localisation", "contact"], a: "Myfid — info@myfid.be | +32 2 669 46 80 | myfid.be" }
+    ],
+    quick: ["Prendre RDV", "Vos tarifs ?", "Nos services", "Créer une société"],
+    BACKEND_URL: ""
+  };
+
+  // ───────── runtime ─────────
+  const $=s=>document.querySelector(s); const root=$("#sx-widget");
+  root.style.setProperty('--sx', CONFIG.color);
+  $("#sx-title").childNodes[0].nodeValue = "Assistant " + CONFIG.name;
+  const msgs=$("#sx-msgs"), input=$("#sx-in"), quick=$("#sx-quick");
+  let leadMode=false, lead={};
+  function add(t,who){const d=document.createElement('div');d.className='sx-m '+(who==='me'?'sx-me':'sx-bot');d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
+  function bot(t){add(t,'bot');}
+  CONFIG.quick.forEach(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>handle(q);quick.appendChild(b);});
+  $("#sx-bubble").onclick=()=>{const p=$("#sx-panel");p.classList.toggle('open');if(p.classList.contains('open')&&!msgs.children.length)bot(CONFIG.greeting);};
+  $("#sx-x").onclick=()=>$("#sx-panel").classList.remove('open');
+  $("#sx-send").onclick=send; input.addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+  function send(){const v=input.value.trim();if(!v)return;input.value='';handle(v);}
+
+  function captureLead(v){
+    // collect name -> email/phone -> done. Real install: POST to your server -> email/CRM.
+    if(!lead.name){lead.name=v;bot("Parfait "+v+" ! Votre email ou téléphone pour qu'on vous recontacte ?");return;}
+    lead.contact=v;
+    bot("Merci ! C'est noté ✅ L'équipe de "+CONFIG.name+" vous recontacte très vite.");
+    // DEMO: log. INSTALL: replace with fetch(POST CONFIG to your backend -> CONFIG.leadEmail / CRM).
+    console.log("[Synthex lead]",lead);
+    leadMode=false;lead={};
+  }
+  function localAnswer(v){
+    const t=v.toLowerCase();
+    if(/rdv|rendez|réserv|reserv|booking/.test(t)) return {a:"Vous pouvez réserver ici : "+CONFIG.bookingUrl+" — ou laissez-moi vos coordonnées et on vous rappelle. Votre nom ?",lead:true};
+    for(const f of CONFIG.faq){ if(f.q.some(k=>t.includes(k))) return {a:f.a}; }
+    if(/contact|rappel|devis|coordonn/.test(t)) return {a:"Avec plaisir — votre nom ?",lead:true};
+    return null;
+  }
+  async function handle(v){
+    add(v,'me');
+    if(leadMode){captureLead(v);return;}
+    const loc=localAnswer(v);
+    if(loc){bot(loc.a);if(loc.lead)leadMode=true;return;}
+    if(!CONFIG.BACKEND_URL){ // démo $0 : pas de modèle branché
+      bot("Bonne question ! Je transmets à l'équipe — laissez-moi votre nom + contact et on vous répond vite. (Astuce : branchez un modèle via CONFIG.BACKEND_URL pour des réponses libres.)");
+      leadMode=true;return;
+    }
+    bot("…");
+    try{
+      const r=await fetch(CONFIG.BACKEND_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:v,business:CONFIG.name,faq:CONFIG.faq})});
+      const d=await r.json(); msgs.lastChild.remove(); bot(d.reply||"Je transmets à l'équipe !");
+    }catch(e){ msgs.lastChild.remove(); bot("Je transmets votre question à l'équipe. Votre nom + contact ?"); leadMode=true; }
+  }
+})();
+</script>
+</body>
+</html>
